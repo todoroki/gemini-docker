@@ -1,0 +1,33 @@
+services:
+  gemini:
+    # カレントディレクトリにあるDockerfileを使用してイメージをビルド
+    build: .
+    # コンテナ名（任意）
+    container_name: gemini-cli
+    # インタラクティブな操作（OAuth認証や対話）のために必要
+    tty: true
+    stdin_open: true
+    
+    # .envファイルから環境変数を読み込む
+    # (APIキー認証を使用する場合)
+    env_file:
+      - .env
+      
+    volumes:
+      # --- 調査対象ディレクトリのマウント ---
+      # ホスト側の 'foo' ディレクトリを、コンテナ内の '/app' にマウントします
+      # 'foo' の部分を、あなたが調査したいディレクトリのパスに変更してください
+      - ./y-msse-platform:/app
+      
+      # --- 認証・設定情報の永続化 ---
+      # ホスト側に '.gemini_config' ディレクトリを作成し、
+      # コンテナ内の '/root/.gemini' ディレクトリ（設定保存場所）と同期します
+      # これにより、コンテナを再起動してもログイン状態が維持されます
+      - ./.gemini_config:/root/.gemini
+      
+    # コンテナ起動時の作業ディレクトリを、マウントしたディレクトリに設定
+    working_dir: /app
+    
+    # コンテナ起動時に実行するコマンド
+    # 'gemini' を直接起動し、/app ディレクトリをカレントとして開始します
+    command: ["gemini"]
